@@ -1,3 +1,6 @@
+import { config } from "dotenv";
+import { createMemoryRepositories } from "./repositories/memory/index.ts";
+import { SNAPSHOT_FILE, writeSnapshot } from "./repositories/memory/snapshot.ts";
 import type { EventCategory, Repositories, Show, Venue } from "./repositories/types.ts";
 
 const VENUES: Omit<Venue, "id">[] = [
@@ -44,4 +47,17 @@ export async function seed(repositories: Repositories, eventCount: number) {
             await createSeats(repositories, show, venue);
         }
     }
+}
+
+// Runs only through `pnpm seed`, not when a test imports this file.
+if (import.meta.main) {
+    config();
+    const eventCount = Number(process.env.SEED_EVENTS || 20);
+    if (!Number.isInteger(eventCount) || eventCount < 0) {
+        throw new Error("SEED_EVENTS must be a whole number, 0 or more");
+    }
+    const repositories = createMemoryRepositories();
+    await seed(repositories, eventCount);
+    await writeSnapshot(repositories);
+    console.log(`Wrote ${eventCount} events to ${SNAPSHOT_FILE}. Restart the server to load them.`);
 }

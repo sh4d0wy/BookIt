@@ -1,7 +1,11 @@
 import type { Seat, SeatRepository } from "../types.ts";
 
-export function memorySeatRepository(): SeatRepository {
+export function memorySeatRepository(initial: Seat[] = []): SeatRepository {
     const shows = new Map<string, Map<string, Seat>>();
+    for (const seat of initial) {
+        const seats = shows.get(seat.showId) ?? new Map<string, Seat>();
+        shows.set(seat.showId, seats.set(seat.id, seat));
+    }
     return {
         async getById(showId, id) {
             return structuredClone(shows.get(showId)?.get(id));

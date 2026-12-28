@@ -2,7 +2,8 @@ import { randomUUID } from "node:crypto";
 import type { Repository } from "../types.ts";
 
 // Everything is cloned in and out, so callers can only change stored data through a method.
-export function memoryRepository<T extends { id: string }>(items = new Map<string, T>()): Repository<T> {
+export function memoryRepository<T extends { id: string }>(initial: T[] = [], items = new Map<string, T>()): Repository<T> {
+    for (const item of initial) items.set(item.id, item);
     return {
         async getById(id) {
             return structuredClone(items.get(id));

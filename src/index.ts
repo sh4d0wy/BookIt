@@ -1,21 +1,12 @@
 import express from "express";
 import { config } from "dotenv";
 import { createMemoryRepositories } from "./repositories/memory/index.ts";
-import { seed } from "./seed.ts";
+import { readSnapshot } from "./repositories/memory/snapshot.ts";
 
 config();
 
 const PORT = process.env.PORT || 3000
-const SEED_EVENTS = Number(process.env.SEED_EVENTS || 0);
-if (!Number.isInteger(SEED_EVENTS) || SEED_EVENTS < 0) {
-    throw new Error("SEED_EVENTS must be a whole number, 0 or more");
-}
-
-const repositories = createMemoryRepositories();
-if (SEED_EVENTS > 0) {
-    await seed(repositories, SEED_EVENTS);
-    console.log(`Seeded ${SEED_EVENTS} events`);
-}
+const repositories = createMemoryRepositories(readSnapshot());
 
 const app = express();
 

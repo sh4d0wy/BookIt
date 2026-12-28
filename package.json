@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev":"nodemon --watch src --ext ts --exec node src/index.ts"
+    "dev":"nodemon --watch src --ext ts --exec node src/index.ts",
+    "build":"tsc",
+    "typecheck":"pnpm tsc --noEmit",
+    "start":"node dist/index.js",
+    "test":"node --test tests/*.test.ts"
   },
   "keywords": [],
   "author": "",

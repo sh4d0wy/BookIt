@@ -22,22 +22,27 @@ describe("server", () => {
         const port = await freePort();
         url = `http://localhost:${port}`;
         server = spawn(process.execPath, ["src/index.ts"], {
-            env: { ...process.env, PORT: String(port) },
+            env: { ...process.env, PORT: String(port), SEED_EVENTS: "1" },
             stdio: ["ignore", "pipe", "inherit"],
         });
         // wait for the "Server started" log, fail if the process dies first
         await Promise.race([
-            once(server.stdout!, "data"),
+            (async () => {
+                let output = "";
+                while (!output.includes("Server started")) output += (await once(server.stdout!, "data"))[0];
+            })(),
             once(server, "exit").then(() => { throw new Error("server exited before listening"); }),
         ]);
     }, { timeout: 10_000 });
 
     after(() => { server.kill(); });
 
-    it("GET / returns success", async () => {
+    it("GET / returns the seeded shows", async () => {
         const res = await fetch(url);
         assert.equal(res.status, 200);
-        assert.deepEqual(await res.json(), { success: true });
+        const body = await res.json() as { success: boolean; shows: unknown[] };
+        assert.equal(body.success, true);
+        assert.equal(body.shows.length, 2);
     });
 
     it("unknown route returns 404", async () => {

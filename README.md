@@ -2,7 +2,7 @@
 
 A seat booking platform. People browse events, pick seats for a show, hold them, pay, and get a confirmed booking. Two people must never get the same seat. Organizers see their sales. By the end, the platform must survive a sale-day spike.
 
-**Status:** early setup. The server answers `GET /` with `{ "success": true }`. The features below are the plan and are not built yet.
+**Status:** early setup. The server answers `GET /` with `{ "success": true }`. The in-memory repositories and seed data exist. The booking features are not built yet.
 
 ## Who uses it
 
@@ -34,10 +34,13 @@ The server listens on port 3000. To change it, set `PORT` in the environment or 
 | Command          | What it does                              |
 | ---------------- | ----------------------------------------- |
 | `pnpm dev`       | Run from source and restart on changes    |
+| `pnpm dev:seed`  | Same as `dev`, with 20 sample events      |
 | `pnpm build`     | Compile `src/` to `dist/`                 |
 | `pnpm start`     | Run the compiled server (build first)     |
 | `pnpm typecheck` | Type-check `src/` without writing files   |
 | `pnpm test`      | Run the tests in `tests/`                 |
+
+Storage is in memory, so data is lost on every restart and seeding happens inside the server as it starts. Set `SEED_EVENTS` to choose how many events to create, for example `SEED_EVENTS=120 pnpm dev`. Without it, the server starts empty.
 
 Relative imports must include the `.ts` extension, because Node runs the source files directly. `enum` and constructor parameter properties are not supported that way.
 
@@ -46,10 +49,12 @@ Relative imports must include the `.ts` extension, because Node runs the source 
 ```
 src/
   index.ts        server entry point
-  seed.ts         seed data (empty for now)
+  seed.ts         sample data, used when SEED_EVENTS is set
   routes/         HTTP routes
   services/       business logic
   repositories/   data access
+    types.ts      entities and repository interfaces
+    memory/       in-memory versions
 tests/
 ```
 

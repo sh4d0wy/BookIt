@@ -6,6 +6,7 @@ import eventRouter from "./routes/eventRouter.ts";
 import venueRouter from "./routes/venueRouter.ts";
 import showRouter from "./routes/showRouter.ts";
 import { errorHandler, HttpError } from "./utils/error.ts";
+import { requestLogger } from "./utils/logger.ts";
 
 config();
 
@@ -14,6 +15,8 @@ const repositories = createMemoryRepositories(readSnapshot());
 
 const app = express();
 
+//before express.json, so malformed JSON is logged too
+app.use(requestLogger);
 app.use(express.json());
 
 app.get("/health",async (req,res)=>{

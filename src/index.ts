@@ -1,11 +1,11 @@
-import express, { type NextFunction, type Request, type Response } from "express";
+import express from "express";
 import { config } from "dotenv";
 import { createMemoryRepositories } from "./repositories/memory/index.ts";
 import { readSnapshot } from "./repositories/memory/snapshot.ts";
 import eventRouter from "./routes/eventRouter.ts";
 import venueRouter from "./routes/venueRouter.ts";
 import showRouter from "./routes/showRouter.ts";
-import { HttpError } from "./utils/error.ts";
+import { errorHandler, HttpError } from "./utils/error.ts";
 
 config();
 
@@ -34,23 +34,7 @@ app.use((req,res)=>{
     throw new HttpError("Route not found",404,"NOT_FOUND");
 })
 
-//Global error handler, express needs all 4 parameters to treat it as one
-app.use((err:unknown,req:Request,res:Response,next:NextFunction)=>{
-    if(res.headersSent) return next(err);
-
-    if(err instanceof HttpError){
-        return res.status(err.statusCode).json({ success:false, code:err.code, message:err.message });
-    }
-
-    //Express's own errors, like malformed JSON, carry a 4xx status
-    const { status } = (err ?? {}) as { status?: number };
-    if(status && status >= 400 && status < 500){
-        return res.status(status).json({ success:false, code:"INVALID_REQUEST", message:"Invalid request" });
-    }
-
-    console.error(err);
-    res.status(500).json({ success:false, code:"INTERNAL_ERROR", message:"Something went wrong" });
-})
+app.use(errorHandler);
 
 app.listen(PORT,()=>{
     console.log(`Server started at port ${PORT}`);

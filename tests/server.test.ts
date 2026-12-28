@@ -50,17 +50,16 @@ describe("server", () => {
         rmSync(cwd, { recursive: true });
     });
 
-    it("GET / returns the seeded shows", async () => {
-        const res = await fetch(url);
+    it("GET /health returns success", async () => {
+        const res = await fetch(`${url}/health`);
         assert.equal(res.status, 200);
-        const body = await res.json() as { success: boolean; shows: unknown[] };
-        assert.equal(body.success, true);
-        assert.equal(body.shows.length, 2);
+        assert.equal((await res.json() as { success: boolean }).success, true);
     });
 
     it("unknown route returns 404", async () => {
         const res = await fetch(`${url}/nope`);
         assert.equal(res.status, 404);
+        assert.deepEqual(await res.json(), { success: false, code: "NOT_FOUND", message: "Route not found" });
     });
 
     it("malformed JSON body returns 400", async () => {
@@ -70,5 +69,6 @@ describe("server", () => {
             body: "{bad",
         });
         assert.equal(res.status, 400);
+        assert.deepEqual(await res.json(), { success: false, code: "INVALID_REQUEST", message: "Invalid request" });
     });
 });

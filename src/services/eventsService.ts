@@ -16,17 +16,15 @@ export const eventsHandler = (events:Repository<Event>)=>{
         },
         async getEventById(req:Request,res:Response){
             const id = req.params?.id;
-            const {error} = z.uuid().safeParse(id);
+            const {data,error} = z.uuid().safeParse(id);
 
             if(error){
                 throw new HttpError("Invalid Id",400,"VALIDATION_ERROR")
             }
 
-            const eventById = (await events.list()).filter((a)=>{
-                return a.id === id;
-            });
+            const eventById = await events.getById(data)
 
-            if(eventById.length==0){
+            if(!eventById){
                 throw new HttpError("Event Not Found",404,"NOT_FOUND");
             }
             return res.status(200).json({

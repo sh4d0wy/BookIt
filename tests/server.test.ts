@@ -71,4 +71,33 @@ describe("server", () => {
         assert.equal(res.status, 400);
         assert.deepEqual(await res.json(), { success: false, code: "INVALID_REQUEST", message: "Invalid request" });
     });
+
+    const postEvent = (body: unknown) => fetch(`${url}/api/v1/events`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+    });
+
+    it("POST /api/v1/events creates an event with server set fields", async () => {
+        const input = { title: "Gig", category: "concert", description: "Live" };
+        const res = await postEvent({ ...input, id: "mine" });
+        assert.equal(res.status, 201);
+        const { event } = await res.json() as { event: Record<string, string> };
+        assert.notEqual(event.id, "mine");
+        assert.ok(event.createdAt);
+        assert.equal(event.title, input.title);
+    });
+
+    it("POST /api/v1/events returns 400 naming each bad field", async () => {
+        const res = await postEvent({ title: " ", category: "dance" });
+        assert.equal(res.status, 400);
+        const body = await res.json() as { code: string; errors: { field: string }[] };
+        assert.equal(body.code, "VALIDATION_ERROR");
+        assert.deepEqual(body.errors.map((e) => e.field), ["title", "category", "description"]);
+    });
+
+    it("POST /api/v1/events without a body returns 400", async () => {
+        const res = await fetch(`${url}/api/v1/events`, { method: "POST" });
+        assert.equal(res.status, 400);
+    });
 });

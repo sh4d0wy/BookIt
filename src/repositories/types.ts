@@ -1,49 +1,18 @@
-export interface Venue {
-    id: string;
-    name: string;
-    city: string;
-    rows: number;
-    seatsPerRow: number;
-}
+import type z from "zod";
+import type { bookingSchema, bookingStatusSchema } from "../utils/zod/bookingValidators.ts";
+import type { eventCategorySchema, eventSchema } from "../utils/zod/eventValidators.ts";
+import type { seatSchema, seatStatusSchema } from "../utils/zod/seatValidators.ts";
+import type { showSchema } from "../utils/zod/showValidators.ts";
+import type { venueSchema } from "../utils/zod/venueValidators.ts";
 
-export type EventCategory = "movie" | "concert" | "sport" | "train";
-
-export interface Event {
-    id: string;
-    title: string;
-    category: EventCategory;
-    description: string;
-    createdAt: string;
-}
-
-export interface Show {
-    id: string;
-    eventId: string;
-    venueId: string;
-    startsAt: string;
-    priceCents: number;
-    version: number;
-}
-
-export type SeatStatus = "available" | "held" | "booked";
-
-export interface Seat {
-    id: string;
-    showId: string;
-    status: SeatStatus;
-}
-
-export type BookingStatus = "pending" | "confirmed" | "cancelled";
-
-export interface Booking {
-    id: string;
-    showId: string;
-    seatIds: string[];
-    status: BookingStatus;
-    totalCents: number;
-    createdAt: string;
-    updatedAt: string;
-}
+export type Venue = z.infer<typeof venueSchema>;
+export type EventCategory = z.infer<typeof eventCategorySchema>;
+export type Event = z.infer<typeof eventSchema>;
+export type Show = z.infer<typeof showSchema>;
+export type SeatStatus = z.infer<typeof seatStatusSchema>;
+export type Seat = z.infer<typeof seatSchema>;
+export type BookingStatus = z.infer<typeof bookingStatusSchema>;
+export type Booking = z.infer<typeof bookingSchema>;
 
 export interface Repository<T extends { id: string }> {
     getById(id: string): Promise<T | undefined>;

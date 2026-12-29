@@ -8,9 +8,7 @@ export function createEventsRouter(events:Repository<Event>){
     
     router.get("/",handler.getAllEvents);
     router.get("/:id",handler.getEventById)
-    router.post("/",(req,res)=>{
-        res.send("hello");
-    })
+    router.post("/",handler.postEvents);
 
     return router;
 }

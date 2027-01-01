@@ -10,9 +10,9 @@ export const eventQueryScehma = z.object({
 
 export const eventSchema = z.object({
     id: z.uuid(),
-    title: z.string().trim().min(1),
+    title: z.string().trim().min(1).max(200),
     category: eventCategorySchema,
-    description: z.string().trim().min(1),
+    description: z.string().trim().min(1).max(2000),
     createdAt: z.iso.datetime()
 });
 

@@ -20,7 +20,7 @@ export function errorHandler(err:unknown,req:Request,res:Response,next:NextFunct
     }
     if(err instanceof ZodError){
         const errors = err.issues.map((issue)=>({ field:issue.path.join("."), message:issue.message }));
-        return res.status(400).json({ success:false, code:"VALIDATION_ERROR", message:"Invalid request body", errors });
+        return res.status(400).json({ success:false, code:"VALIDATION_ERROR", message:"Invalid request", errors });
     }
     //Express's own errors
     const { status } = (err ?? {}) as { status?: number };

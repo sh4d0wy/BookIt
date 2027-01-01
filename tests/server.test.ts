@@ -180,4 +180,21 @@ describe("server", () => {
         events.forEach(check);
         assert.equal((await fetch(`${url}${created.event.links.shows}`)).status, 200);
     });
+
+    it("GET /api/v1/events/:id rejects a badly formed id with the same error as /shows", async () => {
+        const res = await fetch(`${url}/api/v1/events/abc`);
+        assert.equal(res.status, 400);
+        assert.deepEqual(await res.json(), { success: false, code: "INVALID_ID", message: "Invalid ID" });
+    });
+
+    it("POST /api/v1/events limits the length of title and description", async () => {
+        const event = { title: "t".repeat(200), category: "movie", description: "d".repeat(2000) };
+        assert.equal((await postEvent(event)).status, 201);
+
+        const res = await postEvent({ ...event, title: event.title + "t", description: event.description + "d" });
+        assert.equal(res.status, 400);
+        const body = await res.json() as { message: string; errors: { field: string }[] };
+        assert.equal(body.message, "Invalid request");
+        assert.deepEqual(body.errors.map((e) => e.field), ["title", "description"]);
+    });
 });

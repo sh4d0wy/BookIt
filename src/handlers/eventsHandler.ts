@@ -9,6 +9,14 @@ const withLinks = <T extends { id:string }>(req:Request,event:T)=>(
     { ...event, links:{ shows:`${req.baseUrl}/${event.id}/shows` } }
 );
 
+const parseId = (id:unknown)=>{
+    const {data,error} = z.uuid().safeParse(id);
+    if(error){
+        throw new HttpError("Invalid ID",400,"INVALID_ID");
+    }
+    return data;
+}
+
 export const eventsHandler = (service:EventsService)=>{
     return{
         async getAllEvents(req:Request,res:Response){
@@ -21,14 +29,9 @@ export const eventsHandler = (service:EventsService)=>{
             })
         },
         async getEventById(req:Request,res:Response){
-            const {data,error} = z.uuid().safeParse(req.params.id);
-            if(error){
-                throw new HttpError("Invalid Id",400,"VALIDATION_ERROR")
-            }
-
             return res.status(200).json({
                 "success":true,
-                "event":withLinks(req,await service.getById(data))
+                "event":withLinks(req,await service.getById(parseId(req.params.id)))
             })
         },
         async postEvents(req:Request,res:Response){
@@ -41,11 +44,7 @@ export const eventsHandler = (service:EventsService)=>{
             })
         },
         async getAllShowsOfEvent(req:Request,res:Response){
-            const {data,error} = z.uuid().safeParse(req.params.id);
-            if(error){
-                throw new HttpError("Invalid ID",400,"INVALID_ID");
-            }
-            const shows = await service.listShows(data);
+            const shows = await service.listShows(parseId(req.params.id));
 
             return res.status(200).json({
                 success:true,

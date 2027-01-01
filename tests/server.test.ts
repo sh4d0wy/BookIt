@@ -155,4 +155,29 @@ describe("server", () => {
             assert.equal((await res.json() as { code: string }).code, "VALIDATION_ERROR");
         }
     });
+
+    it("GET /api/v1/events links to shows instead of embedding them", async () => {
+        const { events } = await (await fetch(`${url}/api/v1/events`)).json() as { events: object[] };
+        assert.ok(events.length > 0);
+        assert.ok(events.every((event) => "links" in event && !("shows" in event)));
+    });
+
+    it("GET /api/v1/events/:id/shows returns 404 for an unknown event", async () => {
+        const res = await getShows("00000000-0000-4000-8000-000000000000");
+        assert.equal(res.status, 404);
+        assert.deepEqual(await res.json(), { success: false, code: "NOT_FOUND", message: "Event Not Found" });
+    });
+
+    it("every event response links to its shows", async () => {
+        type Linked = { id: string; links: { shows: string } };
+        const check = (event: Linked) => assert.deepEqual(event.links, { shows: `/api/v1/events/${event.id}/shows` });
+
+        const created = await (await postEvent({ title: "Linked", category: "train", description: "d" })).json() as { event: Linked };
+        check(created.event);
+        const one = await (await fetch(`${url}/api/v1/events/${created.event.id}`)).json() as { event: Linked };
+        check(one.event);
+        const { events } = await (await fetch(`${url}/api/v1/events`)).json() as { events: Linked[] };
+        events.forEach(check);
+        assert.equal((await fetch(`${url}${created.event.links.shows}`)).status, 200);
+    });
 });

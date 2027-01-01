@@ -51,6 +51,7 @@ src/
   index.ts        server entry point
   seed.ts         sample data, run with pnpm seed
   routes/         HTTP routes
+  handlers/       read and validate requests, send responses
   services/       business logic
   repositories/   data access
     types.ts      entities and repository interfaces

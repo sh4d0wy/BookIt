@@ -100,4 +100,32 @@ describe("server", () => {
         const res = await fetch(`${url}/api/v1/events`, { method: "POST" });
         assert.equal(res.status, 400);
     });
+
+    const getShows = (eventId: string) => fetch(`${url}/api/v1/events/${eventId}/shows`);
+    type ShowsBody = { success: boolean; totalShows: number; shows: { eventId: string }[] };
+
+    it("GET /api/v1/events/:id/shows returns the shows of that event", async () => {
+        const { events } = await (await fetch(`${url}/api/v1/events`)).json() as { events: { id: string; title: string }[] };
+        const seeded = events.find((event) => event.title.startsWith("Sample"))!;
+        const res = await getShows(seeded.id);
+        assert.equal(res.status, 200);
+        const body = await res.json() as ShowsBody;
+        assert.equal(body.success, true);
+        assert.equal(body.totalShows, 2);
+        assert.deepEqual(body.shows.map((show) => show.eventId), [seeded.id, seeded.id]);
+    });
+
+    it("GET /api/v1/events/:id/shows leaves out other events' shows", async () => {
+        const created = await postEvent({ title: "No shows", category: "movie", description: "New" });
+        const { event } = await created.json() as { event: { id: string } };
+        const res = await getShows(event.id);
+        assert.equal(res.status, 200);
+        assert.deepEqual(await res.json(), { success: true, totalShows: 0, shows: [] });
+    });
+
+    it("GET /api/v1/events/:id/shows rejects an id that is not a UUID", async () => {
+        const res = await getShows("abc");
+        assert.equal(res.status, 400);
+        assert.deepEqual(await res.json(), { success: false, code: "INVALID_ID", message: "Invalid ID" });
+    });
 });

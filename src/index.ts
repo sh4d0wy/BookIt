@@ -28,7 +28,7 @@ app.get("/health",async (req,res)=>{
     })
 })
 
-app.use("/api/v1/events",createEventsRouter(repositories.events));
+app.use("/api/v1/events",createEventsRouter(repositories.events,repositories.shows));
 app.use("/api/v1/venues",venueRouter)
 app.use("/api/v1/shows",showRouter);
 

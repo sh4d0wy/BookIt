@@ -1,10 +1,10 @@
 import type { Request, Response } from "express";
-import type { Event, Repository } from "../repositories/types.ts";
+import type { Event, Repository, Show } from "../repositories/types.ts";
 import { HttpError } from "../utils/error.ts";
 import { createEventSchema } from "../utils/zod/eventValidators.ts";
 import z from "zod";
 
-export const eventsHandler = (events:Repository<Event>)=>{
+export const eventsHandler = (events:Repository<Event>,shows:Repository<Show>)=>{
     return{
         async getAllEvents(req:Request,res:Response){
             const allEvents = await events.list();
@@ -40,6 +40,21 @@ export const eventsHandler = (events:Repository<Event>)=>{
                 "success":true,
                 "event":event
             })
+        },
+        async getAllShowsOfEvent(req:Request,res:Response){
+            const id = req.params.id;
+            const {data:eventId,error} = z.uuid().safeParse(id);
+            if(error){
+                throw new HttpError("Invalid ID",400,"INVALID_ID");
+            }
+            const showsById = (await shows.list({eventId}));
+            
+            return res.status(200).json({
+                    success:true,
+                    totalShows:showsById.length,
+                    shows:showsById    
+            })
+            
         }
     }
 }

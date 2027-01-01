@@ -2,7 +2,7 @@ import express from "express";
 import { config } from "dotenv";
 import { createMemoryRepositories } from "./repositories/memory/index.ts";
 import { readSnapshot } from "./repositories/memory/snapshot.ts";
-import eventRouter from "./routes/eventRouter.ts";
+import {createEventsRouter} from "./routes/eventRouter.ts";
 import venueRouter from "./routes/venueRouter.ts";
 import showRouter from "./routes/showRouter.ts";
 import { errorHandler, HttpError } from "./utils/error.ts";
@@ -28,7 +28,7 @@ app.get("/health",async (req,res)=>{
     })
 })
 
-app.use("/api/v1/events",eventRouter);
+app.use("/api/v1/events",createEventsRouter(repositories.events,repositories.shows));
 app.use("/api/v1/venues",venueRouter)
 app.use("/api/v1/shows",showRouter);
 

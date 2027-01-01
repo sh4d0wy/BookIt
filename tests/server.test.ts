@@ -128,4 +128,31 @@ describe("server", () => {
         assert.equal(res.status, 400);
         assert.deepEqual(await res.json(), { success: false, code: "INVALID_ID", message: "Invalid ID" });
     });
+
+    const listEvents = async (query: string) => {
+        const res = await fetch(`${url}/api/v1/events${query}`);
+        assert.equal(res.status, 200);
+        return (await res.json() as { totalEvents: number; events: { title: string; category: string }[] });
+    };
+
+    it("GET /api/v1/events filters by category and sorts by title", async () => {
+        await postEvent({ title: "Zulu", category: "sport", description: "d" });
+        await postEvent({ title: "Alpha", category: "sport", description: "d" });
+
+        const sorted = await listEvents("?category=sport&sort=title");
+        assert.deepEqual(sorted.events.map((event) => event.title), ["Alpha", "Zulu"]);
+        assert.equal(sorted.totalEvents, 2);
+
+        const titles = (await listEvents("?sort=title")).events.map((event) => event.title);
+        assert.deepEqual(titles, titles.toSorted((a, b) => a.localeCompare(b)));
+        assert.equal(titles.length, (await listEvents("")).totalEvents);
+    });
+
+    it("GET /api/v1/events rejects an unknown category or sort", async () => {
+        for (const query of ["?category=dance", "?sort=price"]) {
+            const res = await fetch(`${url}/api/v1/events${query}`);
+            assert.equal(res.status, 400);
+            assert.equal((await res.json() as { code: string }).code, "VALIDATION_ERROR");
+        }
+    });
 });

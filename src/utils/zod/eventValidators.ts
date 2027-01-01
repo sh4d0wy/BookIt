@@ -1,6 +1,12 @@
 import z from "zod";
 
 export const eventCategorySchema = z.enum(["movie", "concert", "sport", "train"]);
+export const sortSchema = z.enum(["title","category","createdAt"])
+
+export const eventQueryScehma = z.object({
+    category:eventCategorySchema.optional(),
+    sort:sortSchema.optional()
+})
 
 export const eventSchema = z.object({
     id: z.uuid(),

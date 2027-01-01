@@ -1,13 +1,17 @@
 import type { Request, Response } from "express";
 import type { Event, Repository, Show } from "../repositories/types.ts";
 import { HttpError } from "../utils/error.ts";
-import { createEventSchema } from "../utils/zod/eventValidators.ts";
+import { createEventSchema, eventQueryScehma } from "../utils/zod/eventValidators.ts";
 import z from "zod";
 
 export const eventsHandler = (events:Repository<Event>,shows:Repository<Show>)=>{
     return{
         async getAllEvents(req:Request,res:Response){
-            const allEvents = await events.list();
+            const {category,sort} = eventQueryScehma.parse(req.query);
+
+            const allEvents = await events.list(category?{category}:{})
+            if(sort) allEvents.sort((a,b)=>a[sort].localeCompare(b[sort]));
+
             return res.status(200).json({
                 "success":true,
                 "totalEvents": allEvents.length,
